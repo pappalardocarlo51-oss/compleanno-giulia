@@ -48,7 +48,6 @@ function computeElapsed(fromIso: string, now: Date): DurationParts {
   }
 
   const totalDays = Math.floor((now.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
-
   return { years, months, days, hours, minutes, seconds, totalDays };
 }
 
@@ -60,52 +59,28 @@ export function ForHowLong() {
     return () => clearInterval(timer);
   }, []);
 
-  const elapsed = computeElapsed(APP_CONFIG.MET_DATE_ISO, now);
-
-  const tiles = [
-    { label: 'Anni', value: elapsed.years },
-    { label: 'Mesi', value: elapsed.months },
-    { label: 'Giorni', value: elapsed.days },
-    { label: 'Ore', value: elapsed.hours },
-    { label: 'Minuti', value: elapsed.minutes },
-    { label: 'Secondi', value: elapsed.seconds },
-  ];
+  const e = computeElapsed(APP_CONFIG.MET_DATE_ISO, now);
 
   return (
-    <section className="paper-sheet-clean p-5 text-center">
-      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF0F3] text-[#8B6E6E] text-[11px] font-semibold tracking-wider uppercase mb-2.5">
-        <Clock className="w-3.5 h-3.5 text-[#E25555]" />
-        Dal 16 Settembre 2021
+    <div className="rounded-2xl bg-gradient-to-r from-[#FFFDF9] via-[#FFF0F3] to-[#FFFDF9] border border-[#F9C6C6] px-4 py-3 shadow-[0_6px_20px_rgba(249,198,198,0.25)] flex items-center justify-between gap-2">
+      <div className="flex items-center gap-2 min-w-0">
+        <div className="w-8 h-8 rounded-xl bg-white border border-[#F9C6C6] flex items-center justify-center shrink-0">
+          <Clock className="w-4 h-4 text-[#E25555]" />
+        </div>
+        <div className="min-w-0">
+          <p className="text-[10px] uppercase tracking-wider text-[#C9A0A0] font-bold">
+            Insieme dal 16.09.2021
+          </p>
+          <p className="font-heading text-xs font-bold text-[#8B6E6E] truncate">
+            {e.years}a · {e.months}m · {e.days}g ({e.totalDays.toLocaleString('it-IT')} giorni)
+          </p>
+        </div>
       </div>
 
-      <h2 className="font-heading text-xl font-semibold text-[#8B6E6E] mb-1">
-        Da quanto ci sopportiamo
-      </h2>
-      <div className="w-12 h-0.5 bg-[#F9C6C6] rounded-full mx-auto mb-3" />
-
-      <p className="text-xs text-[#5A3E3E]/85 leading-relaxed mb-4 max-w-[34ch] mx-auto">
-        Ogni singolo secondo passato a darci ragione a vicenda (spoiler: avevi quasi sempre torto tu).
-      </p>
-
-      <div className="grid grid-cols-3 gap-2.5 mb-4">
-        {tiles.map((tile) => (
-          <div
-            key={tile.label}
-            className="rounded-xl bg-[#FCF8F9] border border-[#F9C6C6]/60 py-2.5 px-2 shadow-[0_2px_8px_rgba(249,198,198,0.18)]"
-          >
-            <div className="font-heading text-2xl font-bold text-[#8B6E6E] tabular-nums leading-tight">
-              {String(tile.value).padStart(2, '0')}
-            </div>
-            <div className="text-[10px] uppercase tracking-wider text-[#C9A0A0] font-semibold mt-0.5">
-              {tile.label}
-            </div>
-          </div>
-        ))}
+      <div className="px-2.5 py-1 rounded-xl bg-[#8B6E6E] text-white font-mono text-xs font-bold tabular-nums shrink-0 shadow-sm">
+        {String(e.hours).padStart(2, '0')}:{String(e.minutes).padStart(2, '0')}:
+        {String(e.seconds).padStart(2, '0')}
       </div>
-
-      <div className="inline-block px-3.5 py-1.5 rounded-full bg-[#FFF0F3] border border-[#F9C6C6]/70 text-xs text-[#5A3E3E] font-medium">
-        Totale: <strong className="text-[#8B6E6E]">{elapsed.totalDays.toLocaleString('it-IT')}</strong> giorni di pazienza reciproca
-      </div>
-    </section>
+    </div>
   );
 }

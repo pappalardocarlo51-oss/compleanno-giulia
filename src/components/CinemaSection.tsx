@@ -12,6 +12,7 @@ import {
 import {
   Check,
   Clapperboard,
+  Dices,
   Film,
   Lock,
   Minus,
@@ -22,6 +23,7 @@ import {
   Tv,
   Unlock,
 } from 'lucide-react';
+import confetti from 'canvas-confetti';
 import { APP_CONFIG } from '../config';
 import { SEED_WATCHLIST } from '../data/seedWatchlist';
 import { db, WATCHLIST_COLLECTION } from '../lib/firebase';
@@ -105,6 +107,32 @@ export function CinemaSection() {
   const [proposalNote, setProposalNote] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [feedbackToast, setFeedbackToast] = useState<string | null>(null);
+  const [pickedItem, setPickedItem] = useState<MediaItem | null>(null);
+  const [picking, setPicking] = useState(false);
+
+  const handleRandomPick = () => {
+    const candidates = items.filter((i) => i.status === 'to_watch' || i.status === 'watching');
+    const pool = candidates.length > 0 ? candidates : items;
+    if (pool.length === 0 || picking) return;
+
+    setPicking(true);
+    let ticks = 0;
+    const interval = window.setInterval(() => {
+      const rnd = pool[Math.floor(Math.random() * pool.length)];
+      setPickedItem(rnd);
+      ticks++;
+      if (ticks >= 10) {
+        clearInterval(interval);
+        setPicking(false);
+        confetti({
+          particleCount: 45,
+          spread: 60,
+          origin: { y: 0.6 },
+          colors: ['#F9C6C6', '#E25555', '#FADADD', '#8B6E6E'],
+        });
+      }
+    }, 80);
+  };
 
   const showToast = (msg: string) => {
     setFeedbackToast(msg);
@@ -391,6 +419,44 @@ export function CinemaSection() {
       {/* TAB 1: LA LISTA */}
       {activeTab === 'list' && (
         <div>
+          {/* Random Picker CTA to decide what to watch */}
+          {items.length > 0 && (
+            <div className="mb-3">
+              <button
+                type="button"
+                onClick={handleRandomPick}
+                disabled={picking}
+                className="w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-[#FADADD] via-[#F9C6C6] to-[#FADADD] border border-[#E5A5A5]/70 text-[#5A3E3E] text-xs font-bold shadow-sm active:scale-97 transition-all flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <Dices className={`w-4 h-4 text-[#A32A2A] ${picking ? 'animate-spin' : ''}`} />
+                {picking ? 'Scelta in corso...' : 'Non sai cosa guardare? Scegli per noi!'}
+              </button>
+
+              {pickedItem && (
+                <div className="mt-2.5 p-3 rounded-2xl bg-[#FFF0F3] border-2 border-[#E25555]/40 flex items-center gap-3 animate-fade-in-up">
+                  <PosterThumb
+                    title={pickedItem.title}
+                    posterUrl={pickedItem.posterUrl}
+                    type={pickedItem.type}
+                  />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[10px] uppercase tracking-wider font-bold text-[#E25555]">
+                      🎲 Scelta di stasera
+                    </p>
+                    <p className="font-heading text-sm font-bold text-[#8B6E6E] truncate">
+                      {pickedItem.title}
+                    </p>
+                    <p className="text-[11px] text-[#5A3E3E]/80">
+                      {pickedItem.type === 'tv'
+                        ? `Serie TV · St. ${pickedItem.season ?? 1} Ep. ${pickedItem.episode ?? 1}`
+                        : `Film${pickedItem.year ? ` · ${pickedItem.year}` : ''}`}
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Filter Pills */}
           <div className="flex gap-1.5 overflow-x-auto pb-2 mb-3 no-scrollbar">
             {(
