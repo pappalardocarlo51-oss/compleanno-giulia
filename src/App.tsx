@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Clapperboard, Mail } from 'lucide-react';
 import { AmbientParticles } from './components/AmbientParticles';
 import { CinemaSection } from './components/CinemaSection';
 import { ForHowLong } from './components/ForHowLong';
@@ -24,70 +23,67 @@ export function App() {
   };
 
   return (
-    <div className="min-h-svh w-full bg-[#FCF8F9] text-[#3E2E30] relative overflow-x-hidden">
-      <div
-        className="fixed -top-24 -left-24 w-72 h-72 rounded-full bg-[#FADADD]/55 blur-3xl pointer-events-none z-0"
-        aria-hidden="true"
-      />
-      <div
-        className="fixed top-1/3 -right-24 w-64 h-64 rounded-full bg-[#F9C6C6]/35 blur-3xl pointer-events-none z-0"
-        aria-hidden="true"
-      />
-
+    <div className="min-h-svh w-full bg-[#FDF5F6] text-[#3A282A] relative overflow-x-hidden">
       <AmbientParticles />
 
       {!unlocked ? (
         <PinGate onUnlock={handleUnlock} />
       ) : (
-        <div className="relative z-10 max-w-[440px] mx-auto px-4 pb-10 animate-fade-in-up">
-          <header className="pt-8 pb-4 text-center">
-            <p className="text-[11px] uppercase tracking-[0.22em] text-[#C9A0A0] font-bold mb-1">
-              04 Febbraio 2011
+        <div className="relative z-10 max-w-[440px] mx-auto px-5 pb-12 animate-reveal">
+          {/* Editorial Header */}
+          <header className="pt-8 pb-3 text-center">
+            <p className="font-heading italic text-base text-[#7C5A5E]">
+              04 febbraio 2011
             </p>
-            <h1 className="font-heading text-3xl font-bold tracking-tight text-[#8B6E6E]">
+            <h1 className="font-heading text-[2.5rem] leading-[1.05] text-[#3A282A] tracking-tight mt-0.5">
               Buon Compleanno!
             </h1>
-            <div className="w-20 h-0.5 bg-gradient-to-r from-transparent via-[#F9C6C6] to-transparent mx-auto mt-2.5" />
+            <div className="w-12 h-[1.5px] bg-[#C84B55]/50 mx-auto mt-3" />
           </header>
 
-          <PhotoStack />
+          {/* Centerpiece: Tactile Polaroid Stack */}
+          <div className="my-3">
+            <PhotoStack />
+          </div>
 
+          {/* Ledger-style Live Counter */}
           <div className="my-5">
             <ForHowLong />
           </div>
 
+          {/* Editorial Underline Tab Bar */}
           <nav
             aria-label="Sezioni"
-            className="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-white/85 backdrop-blur-sm border border-[#F9C6C6]/70 shadow-[0_6px_20px_rgba(139,110,110,0.08)] mb-5 sticky top-3 z-30"
+            className="flex border-b border-[#F6DCE0] mb-5 sticky top-0 z-30 bg-[#FDF5F6]/92 backdrop-blur-md pt-2"
           >
             <button
               type="button"
               onClick={() => setSection('cinema')}
-              className={`py-2.5 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                section === 'cinema'
-                  ? 'bg-[#8B6E6E] text-white shadow-sm'
-                  : 'text-[#8B6E6E] hover:bg-[#FFF0F3]'
+              className={`flex-1 pb-2.5 text-sm font-semibold transition-colors relative cursor-pointer ${
+                section === 'cinema' ? 'text-[#3A282A]' : 'text-[#7C5A5E]/65'
               }`}
             >
-              <Clapperboard className="w-3.5 h-3.5" />
               Film
+              {section === 'cinema' && (
+                <span className="absolute bottom-0 inset-x-6 h-[2px] bg-[#C84B55] rounded-full" />
+              )}
             </button>
 
             <button
               type="button"
               onClick={() => setSection('letter')}
-              className={`py-2.5 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                section === 'letter'
-                  ? 'bg-[#8B6E6E] text-white shadow-sm'
-                  : 'text-[#8B6E6E] hover:bg-[#FFF0F3]'
+              className={`flex-1 pb-2.5 text-sm font-semibold transition-colors relative cursor-pointer ${
+                section === 'letter' ? 'text-[#3A282A]' : 'text-[#7C5A5E]/65'
               }`}
             >
-              <Mail className="w-3.5 h-3.5" />
               Lettera
+              {section === 'letter' && (
+                <span className="absolute bottom-0 inset-x-6 h-[2px] bg-[#C84B55] rounded-full" />
+              )}
             </button>
           </nav>
 
-          <main key={section} className="animate-fade-in-up">
+          <main key={section} className="animate-reveal">
             {section === 'cinema' && <CinemaSection />}
             {section === 'letter' && <LetterSection />}
           </main>

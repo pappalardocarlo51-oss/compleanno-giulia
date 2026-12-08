@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Clock } from 'lucide-react';
 import { APP_CONFIG } from '../config';
 
 interface DurationParts {
@@ -57,24 +56,18 @@ export function ForHowLong() {
   ];
 
   return (
-    <div className="rounded-2xl bg-[#FFFDF9] border border-[#F9C6C6] p-3.5 shadow-[0_6px_20px_rgba(249,198,198,0.22)]">
-      <div className="flex items-center justify-center gap-1.5 mb-2.5">
-        <Clock className="w-3.5 h-3.5 text-[#E25555] shrink-0" />
-        <span className="text-[11px] tracking-wide text-[#8B6E6E] font-bold text-center">
-          Vedi un po’ da quanti giorni ti sopporto
-        </span>
-      </div>
+    <div className="bg-[#FFFDF9] border border-[#F6DCE0] rounded-xl px-3 py-3 shadow-[0_2px_12px_rgba(124,90,94,0.06)]">
+      <p className="text-xs text-[#7C5A5E] font-medium text-center mb-2.5">
+        Vedi un po’ da quanti giorni ti sopporto
+      </p>
 
-      <div className="grid grid-cols-6 gap-1.5">
+      <div className="grid grid-cols-6 divide-x divide-[#F6DCE0]">
         {items.map((item) => (
-          <div
-            key={item.label}
-            className="rounded-xl bg-[#FFF0F3]/80 border border-[#F9C6C6]/60 py-1.5 px-1 text-center"
-          >
-            <div className="font-heading text-base font-bold text-[#5A3E3E] tabular-nums leading-tight">
+          <div key={item.label} className="text-center px-1">
+            <div className="font-heading text-xl text-[#3A282A] tabular-nums leading-none">
               {item.value}
             </div>
-            <div className="text-[9px] uppercase tracking-wider text-[#8B6E6E] font-bold mt-0.5">
+            <div className="text-[10px] text-[#7C5A5E] font-medium mt-1">
               {item.label}
             </div>
           </div>

@@ -22,20 +22,20 @@ export function PinGate({ onUnlock }: PinGateProps) {
       if (next === APP_CONFIG.GATE_PIN) {
         setUnlocking(true);
         confetti({
-          particleCount: 95,
-          spread: 78,
+          particleCount: 85,
+          spread: 72,
           origin: { y: 0.55 },
-          colors: ['#F9C6C6', '#E25555', '#FADADD', '#8B6E6E', '#FFF0F3'],
+          colors: ['#C84B55', '#F6DCE0', '#7C5A5E', '#FFFDF9'],
         });
         setTimeout(() => {
           onUnlock();
-        }, 550);
+        }, 520);
       } else {
         setError(true);
         setTimeout(() => {
           setPin('');
           setError(false);
-        }, 550);
+        }, 520);
       }
     }
   };
@@ -63,17 +63,16 @@ export function PinGate({ onUnlock }: PinGateProps) {
 
   return (
     <div
-      className={`min-h-svh w-full flex flex-col items-center justify-center px-6 py-8 relative z-10 transition-all duration-500 ${
+      className={`min-h-svh w-full flex flex-col items-center justify-center px-6 py-8 relative z-10 transition-all duration-400 ${
         unlocking ? 'opacity-0 scale-95' : 'opacity-100 scale-100'
       }`}
     >
-      <div className="w-full max-w-[320px] flex flex-col items-center text-center">
-        <h1 className="font-heading text-3xl font-bold text-[#8B6E6E] tracking-tight">
-          Inserisci il Codice
+      <div className="w-full max-w-[300px] flex flex-col items-center text-center">
+        <h1 className="font-heading text-4xl text-[#3A282A] tracking-tight">
+          Inserisci il codice
         </h1>
-        <div className="w-16 h-0.5 bg-gradient-to-r from-transparent via-[#F9C6C6] to-transparent my-3" />
+        <div className="w-10 h-[1.5px] bg-[#C84B55]/45 my-3" />
 
-        {/* PIN Dots */}
         <div
           className={`flex items-center justify-center gap-3.5 my-4 ${
             error ? 'animate-shake' : ''
@@ -84,12 +83,12 @@ export function PinGate({ onUnlock }: PinGateProps) {
             return (
               <div
                 key={i}
-                className={`w-3.5 h-3.5 rounded-full border transition-all duration-200 ${
+                className={`w-3 h-3 rounded-full border transition-all duration-200 ${
                   error
-                    ? 'bg-[#E25555] border-[#E25555] scale-110'
+                    ? 'bg-[#C84B55] border-[#C84B55] scale-110'
                     : filled
-                    ? 'bg-[#8B6E6E] border-[#8B6E6E] scale-115 shadow-sm'
-                    : 'bg-[#FFFDF9] border-[#C9A0A0]/70'
+                    ? 'bg-[#3A282A] border-[#3A282A] scale-115'
+                    : 'bg-transparent border-[#7C5A5E]/45'
                 }`}
               />
             );
@@ -98,17 +97,16 @@ export function PinGate({ onUnlock }: PinGateProps) {
 
         <div className="h-5 mb-3">
           {error && (
-            <p className="text-xs font-semibold text-[#E25555]">
-              Sbagliato! Davvero non te lo ricordi? 👀
+            <p className="text-xs font-medium text-[#C84B55]">
+              Sbagliato! Davvero non te lo ricordi?
             </p>
           )}
         </div>
 
-        {/* Clean Smartphone Numeric Keypad */}
-        <div className="grid grid-cols-3 gap-3.5 w-full max-w-[258px] mb-7">
+        <div className="grid grid-cols-3 gap-3.5 w-full max-w-[252px] mb-8">
           {keys.map((key, idx) => {
             if (key === '') {
-              return <div key={`empty-${idx}`} className="h-15" />;
+              return <div key={`empty-${idx}`} className="h-[60px]" />;
             }
             if (key === 'del') {
               return (
@@ -117,7 +115,7 @@ export function PinGate({ onUnlock }: PinGateProps) {
                   type="button"
                   onClick={handleBackspace}
                   aria-label="Cancella"
-                  className="h-15 rounded-full flex items-center justify-center text-[#8B6E6E] active:scale-90 active:bg-[#FADADD]/50 transition-all cursor-pointer"
+                  className="h-[60px] rounded-full flex items-center justify-center text-[#7C5A5E] active:scale-90 active:bg-[#F6DCE0]/60 transition-all cursor-pointer"
                 >
                   <Delete className="w-5 h-5" />
                 </button>
@@ -128,7 +126,7 @@ export function PinGate({ onUnlock }: PinGateProps) {
                 key={key}
                 type="button"
                 onClick={() => handleDigit(key)}
-                className="h-15 w-full rounded-full bg-[#FFFDF9]/90 border border-[#F9C6C6]/70 text-[#8B6E6E] font-heading text-xl font-semibold shadow-[0_4px_14px_rgba(249,198,198,0.28)] active:scale-92 active:bg-[#FFF0F3] transition-all cursor-pointer select-none"
+                className="h-[60px] w-full rounded-full bg-[#FFFDF9] border border-[#F6DCE0] text-[#3A282A] font-heading text-2xl shadow-[0_2px_10px_rgba(124,90,94,0.07)] active:scale-92 active:bg-[#F6DCE0]/55 transition-all cursor-pointer select-none"
               >
                 {key}
               </button>
@@ -140,7 +138,7 @@ export function PinGate({ onUnlock }: PinGateProps) {
           href={waLink}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-xs text-[#C9A0A0] hover:text-[#8B6E6E] underline underline-offset-4 decoration-[#F9C6C6] transition-colors animate-hint-pulse"
+          className="text-xs text-[#7C5A5E] hover:text-[#3A282A] underline underline-offset-4 decoration-[#C84B55]/50 transition-colors"
         >
           Osi non sapere la password?
         </a>
