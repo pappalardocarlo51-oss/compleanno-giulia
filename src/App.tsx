@@ -91,12 +91,6 @@ export function App() {
             {section === 'cinema' && <CinemaSection />}
             {section === 'letter' && <LetterSection />}
           </main>
-
-          <footer className="pt-8 pb-2 text-center">
-            <p className="text-[11px] tracking-wider text-[#C9A0A0]/80">
-              Fatto da Carlo per Giulia · 2026
-            </p>
-          </footer>
         </div>
       )}
     </div>

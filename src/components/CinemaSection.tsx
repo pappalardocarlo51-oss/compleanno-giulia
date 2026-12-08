@@ -1,14 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
-import {
-  collection,
-  deleteDoc,
-  doc,
-  onSnapshot,
-  orderBy,
-  query,
-  setDoc,
-  updateDoc,
-} from 'firebase/firestore';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Check,
   ChevronDown,
@@ -26,11 +16,10 @@ import {
 } from 'lucide-react';
 import { APP_CONFIG } from '../config';
 import { SEED_WATCHLIST } from '../data/seedWatchlist';
-import { db, WATCHLIST_COLLECTION } from '../lib/firebase';
 import { searchMediaMultiProvider } from '../lib/mediaSearch';
 import type { MediaItem, SearchSuggestion, SubMediaItem, WatchStatus } from '../types/watchlist';
 
-const LOCAL_STORAGE_KEY = 'giulia_cinema_watchlist_v2';
+const LOCAL_STORAGE_KEY = 'giulia_cinema_watchlist_v3';
 
 const STATUS_META: Record<WatchStatus, { label: string; badgeClass: string }> = {
   to_watch: { label: 'Da vedere', badgeClass: 'bg-[#FFF0F3] text-[#8B6E6E] border-[#F9C6C6]' },
@@ -38,6 +27,13 @@ const STATUS_META: Record<WatchStatus, { label: string; badgeClass: string }> = 
   watched: { label: 'Guardato', badgeClass: 'bg-[#DCFCE7]/70 text-[#166534] border-[#86EFAC]/70' },
   proposed: { label: 'Proposto da Giulia', badgeClass: 'bg-[#F3E8FF]/80 text-[#6B21A8] border-[#D8B4FE]/70' },
 };
+
+function buildInitialSeed(): MediaItem[] {
+  return SEED_WATCHLIST.map((item, idx) => ({
+    ...item,
+    id: `seed-${idx + 1}`,
+  }));
+}
 
 function PosterThumb({ title, posterUrl, type }: { title: string; posterUrl: string; type: 'movie' | 'tv' }) {
   const [broken, setBroken] = useState(false);
@@ -67,7 +63,6 @@ export function CinemaSection() {
   const [filter, setFilter] = useState<'all' | WatchStatus>('all');
   const [items, setItems] = useState<MediaItem[]>([]);
   const [loadingList, setLoadingList] = useState(true);
-  const [syncMode, setSyncMode] = useState<'firebase' | 'local'>('firebase');
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
 
   const [isAdmin, setIsAdmin] = useState(false);
@@ -76,8 +71,6 @@ export function CinemaSection() {
   const [adminPinError, setAdminPinError] = useState(false);
   const [pressProgress, setPressProgress] = useState(0);
   const pressIntervalRef = useRef<number | null>(null);
-  const seededRef = useRef(false);
-  const repairedSeedRef = useRef(false);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [searching, setSearching] = useState(false);
@@ -92,75 +85,57 @@ export function CinemaSection() {
     setTimeout(() => setFeedbackToast(null), 3000);
   };
 
-  useEffect(() => {
-    const colRef = collection(db, WATCHLIST_COLLECTION);
-    const q = query(colRef, orderBy('createdAt', 'desc'));
+  const saveRemote = useCallback(async (next: MediaItem[]) => {
+    setItems(next);
+    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(next));
+    try {
+      const res = await fetch('/api/watchlist', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ items: next }),
+      });
+      if (!res.ok) throw new Error('Sync failed');
+    } catch {
+      showToast('Errore di sincronizzazione, riprova tra poco');
+    }
+  }, []);
 
-    const unsub = onSnapshot(
-      q,
-      async (snapshot) => {
-        setSyncMode('firebase');
-        if (snapshot.empty && !seededRef.current) {
-          seededRef.current = true;
-          try {
-            await Promise.all(
-              SEED_WATCHLIST.map((item, idx) =>
-                setDoc(doc(db, WATCHLIST_COLLECTION, `seed-${idx + 1}`), item)
-              )
-            );
-          } catch {
-            setItems(SEED_WATCHLIST.map((item, idx) => ({ ...item, id: `local-seed-${idx + 1}` })));
-          }
-          setLoadingList(false);
-          return;
-        }
-
-        const loaded: MediaItem[] = snapshot.docs.map((d) => ({
-          id: d.id,
-          ...(d.data() as Omit<MediaItem, 'id'>),
-        }));
-
-        // One-time repair for existing seed documents (posters & Star Wars subItems)
-        if (!repairedSeedRef.current) {
-          repairedSeedRef.current = true;
-          SEED_WATCHLIST.forEach((seed, idx) => {
-            const seedId = `seed-${idx + 1}`;
-            const existing = loaded.find((item) => item.id === seedId);
-            if (!existing) return;
-            const patch: Partial<MediaItem> = {};
-            if (existing.posterUrl !== seed.posterUrl) patch.posterUrl = seed.posterUrl;
-            if (seed.subItems && (!existing.subItems || existing.subItems.length === 0)) {
-              patch.subItems = seed.subItems;
-            }
-            if (Object.keys(patch).length > 0) {
-              updateDoc(doc(db, WATCHLIST_COLLECTION, seedId), patch).catch(() => {});
-            }
-          });
-        }
-
-        setItems(loaded);
-        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(loaded));
-        setLoadingList(false);
-      },
-      () => {
-        setSyncMode('local');
+  const fetchRemote = useCallback(async (isInitial = false) => {
+    try {
+      const res = await fetch(`/api/watchlist?t=${Date.now()}`, { cache: 'no-store' });
+      if (!res.ok) throw new Error('Fetch failed');
+      const data = (await res.json()) as { items: MediaItem[] | null };
+      if (data.items === null) {
+        const seeded = buildInitialSeed();
+        await saveRemote(seeded);
+      } else {
+        setItems(data.items);
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(data.items));
+      }
+    } catch {
+      if (isInitial) {
         const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
         if (saved) {
           setItems(JSON.parse(saved) as MediaItem[]);
         } else {
-          const seeded = SEED_WATCHLIST.map((item, idx) => ({
-            ...item,
-            id: `local-seed-${idx + 1}`,
-          }));
-          localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(seeded));
-          setItems(seeded);
+          setItems(buildInitialSeed());
         }
-        setLoadingList(false);
       }
-    );
+    } finally {
+      if (isInitial) setLoadingList(false);
+    }
+  }, [saveRemote]);
 
-    return () => unsub();
-  }, []);
+  useEffect(() => {
+    fetchRemote(true);
+    const poll = window.setInterval(() => fetchRemote(false), 8000);
+    const onFocus = () => fetchRemote(false);
+    window.addEventListener('focus', onFocus);
+    return () => {
+      clearInterval(poll);
+      window.removeEventListener('focus', onFocus);
+    };
+  }, [fetchRemote]);
 
   useEffect(() => {
     const q = searchQuery.trim();
@@ -213,15 +188,11 @@ export function CinemaSection() {
     }
   };
 
-  const persistLocal = (next: MediaItem[]) => {
-    setItems(next);
-    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(next));
-  };
-
   const handleAddItem = async (suggestion: SearchSuggestion) => {
     setSubmitting(true);
     const id = `${suggestion.id}-${Date.now()}`;
-    const newItem: Omit<MediaItem, 'id'> = {
+    const newItem: MediaItem = {
+      id,
       title: suggestion.title,
       year: suggestion.year,
       type: suggestion.type,
@@ -233,38 +204,24 @@ export function CinemaSection() {
       createdAt: Date.now(),
     };
 
-    try {
-      if (syncMode === 'firebase') {
-        await setDoc(doc(db, WATCHLIST_COLLECTION, id), newItem);
-      } else {
-        persistLocal([{ id, ...newItem }, ...items]);
-      }
-      showToast(
-        isAdmin
-          ? `"${suggestion.title}" aggiunto in lista!`
-          : `Proposta "${suggestion.title}" inviata a Carlo! 🎬`
-      );
-      setSelectedSuggestion(null);
-      setProposalNote('');
-      setSearchQuery('');
-      setSuggestions([]);
-      setActiveTab('list');
-    } catch {
-      persistLocal([{ id, ...newItem }, ...items]);
-      showToast('Salvato localmente!');
-    } finally {
-      setSubmitting(false);
-    }
+    await saveRemote([newItem, ...items]);
+    showToast(
+      isAdmin
+        ? `"${suggestion.title}" aggiunto in lista!`
+        : `Proposta "${suggestion.title}" inviata a Carlo! 🎬`
+    );
+    setSelectedSuggestion(null);
+    setProposalNote('');
+    setSearchQuery('');
+    setSuggestions([]);
+    setActiveTab('list');
+    setSubmitting(false);
   };
 
   const handleUpdateItem = async (id: string, patch: Partial<MediaItem>) => {
     if (!isAdmin) return;
-    try {
-      if (syncMode === 'firebase') await updateDoc(doc(db, WATCHLIST_COLLECTION, id), patch);
-      else persistLocal(items.map((it) => (it.id === id ? { ...it, ...patch } : it)));
-    } catch {
-      persistLocal(items.map((it) => (it.id === id ? { ...it, ...patch } : it)));
-    }
+    const next = items.map((it) => (it.id === id ? { ...it, ...patch } : it));
+    await saveRemote(next);
   };
 
   const handleToggleSubItem = async (item: MediaItem, subId: string) => {
@@ -285,13 +242,8 @@ export function CinemaSection() {
 
   const handleDeleteItem = async (id: string) => {
     if (!isAdmin) return;
-    try {
-      if (syncMode === 'firebase') await deleteDoc(doc(db, WATCHLIST_COLLECTION, id));
-      else persistLocal(items.filter((it) => it.id !== id));
-      showToast('Titolo rimosso');
-    } catch {
-      persistLocal(items.filter((it) => it.id !== id));
-    }
+    await saveRemote(items.filter((it) => it.id !== id));
+    showToast('Titolo rimosso');
   };
 
   const toggleExpand = (id: string) => {
@@ -482,7 +434,6 @@ export function CinemaSection() {
                       </div>
                     </div>
 
-                    {/* Expandable Saga Sub-Movies (e.g. Star Wars) */}
                     {hasSaga && isExpanded && item.subItems && (
                       <div className="mt-3 pt-2.5 border-t border-[#F9C6C6]/50 space-y-1.5 animate-fade-in-up">
                         {item.subItems.map((sub) => (
@@ -531,7 +482,6 @@ export function CinemaSection() {
                       </div>
                     )}
 
-                    {/* Admin-Only Controls */}
                     {isAdmin && (
                       <div className="mt-2.5 pt-2 border-t border-[#8B6E6E]/10 space-y-2">
                         <div className="flex flex-wrap gap-1">

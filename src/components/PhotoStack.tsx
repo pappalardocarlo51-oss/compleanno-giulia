@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import confetti from 'canvas-confetti';
 import { Camera } from 'lucide-react';
 import { APP_CONFIG } from '../config';
 
@@ -14,13 +13,6 @@ export function PhotoStack() {
   const handleSwap = () => {
     if (flipping) return;
     setFlipping(true);
-    confetti({
-      particleCount: 18,
-      spread: 45,
-      startVelocity: 18,
-      origin: { y: 0.35 },
-      colors: ['#F9C6C6', '#E25555', '#FADADD'],
-    });
     setTimeout(() => {
       setActiveIdx((i) => (i + 1) % photos.length);
       setFlipping(false);
