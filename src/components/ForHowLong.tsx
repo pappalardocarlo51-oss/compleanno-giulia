@@ -25,27 +25,15 @@ function computeElapsed(fromIso: string, now: Date): DurationParts {
   let minutes = now.getMinutes() - start.getMinutes();
   let seconds = now.getSeconds() - start.getSeconds();
 
-  if (seconds < 0) {
-    seconds += 60;
-    minutes -= 1;
-  }
-  if (minutes < 0) {
-    minutes += 60;
-    hours -= 1;
-  }
-  if (hours < 0) {
-    hours += 24;
-    days -= 1;
-  }
+  if (seconds < 0) { seconds += 60; minutes -= 1; }
+  if (minutes < 0) { minutes += 60; hours -= 1; }
+  if (hours < 0) { hours += 24; days -= 1; }
   if (days < 0) {
     const prevMonthLastDay = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
     days += prevMonthLastDay;
     months -= 1;
   }
-  if (months < 0) {
-    months += 12;
-    years -= 1;
-  }
+  if (months < 0) { months += 12; years -= 1; }
 
   const totalDays = Math.floor((now.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
   return { years, months, days, hours, minutes, seconds, totalDays };
@@ -61,25 +49,38 @@ export function ForHowLong() {
 
   const e = computeElapsed(APP_CONFIG.MET_DATE_ISO, now);
 
+  const items = [
+    { label: 'Anni', value: e.years },
+    { label: 'Mesi', value: e.months },
+    { label: 'Giorni', value: e.days },
+    { label: 'Ore', value: String(e.hours).padStart(2, '0') },
+    { label: 'Min', value: String(e.minutes).padStart(2, '0') },
+    { label: 'Sec', value: String(e.seconds).padStart(2, '0') },
+  ];
+
   return (
-    <div className="rounded-2xl bg-gradient-to-r from-[#FFFDF9] via-[#FFF0F3] to-[#FFFDF9] border border-[#F9C6C6] px-4 py-3 shadow-[0_6px_20px_rgba(249,198,198,0.25)] flex items-center justify-between gap-2">
-      <div className="flex items-center gap-2 min-w-0">
-        <div className="w-8 h-8 rounded-xl bg-white border border-[#F9C6C6] flex items-center justify-center shrink-0">
-          <Clock className="w-4 h-4 text-[#E25555]" />
-        </div>
-        <div className="min-w-0">
-          <p className="text-[10px] uppercase tracking-wider text-[#C9A0A0] font-bold">
-            Insieme dal 16.09.2021
-          </p>
-          <p className="font-heading text-xs font-bold text-[#8B6E6E] truncate">
-            {e.years}a · {e.months}m · {e.days}g ({e.totalDays.toLocaleString('it-IT')} giorni)
-          </p>
-        </div>
+    <div className="rounded-2xl bg-[#FFFDF9] border border-[#F9C6C6] p-3.5 shadow-[0_6px_20px_rgba(249,198,198,0.22)]">
+      <div className="flex items-center justify-center gap-1.5 mb-2.5">
+        <Clock className="w-3.5 h-3.5 text-[#E25555]" />
+        <span className="text-[11px] uppercase tracking-wider text-[#8B6E6E] font-bold">
+          Dal 16 Settembre 2021 ({e.totalDays.toLocaleString('it-IT')} giorni)
+        </span>
       </div>
 
-      <div className="px-2.5 py-1 rounded-xl bg-[#8B6E6E] text-white font-mono text-xs font-bold tabular-nums shrink-0 shadow-sm">
-        {String(e.hours).padStart(2, '0')}:{String(e.minutes).padStart(2, '0')}:
-        {String(e.seconds).padStart(2, '0')}
+      <div className="grid grid-cols-6 gap-1.5">
+        {items.map((item) => (
+          <div
+            key={item.label}
+            className="rounded-xl bg-[#FFF0F3]/80 border border-[#F9C6C6]/60 py-1.5 px-1 text-center"
+          >
+            <div className="font-heading text-base font-bold text-[#5A3E3E] tabular-nums leading-tight">
+              {item.value}
+            </div>
+            <div className="text-[9px] uppercase tracking-wider text-[#8B6E6E] font-bold mt-0.5">
+              {item.label}
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   );

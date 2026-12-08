@@ -38,22 +38,20 @@ export function PhotoStack() {
         }}
         className="relative w-[245px] cursor-pointer select-none group"
       >
-        {/* Back Polaroid */}
         <div
-          className="absolute inset-0 bg-white rounded-sm p-2.5 pb-10 border border-[#8B6E6E]/10 rotate-[4deg] translate-x-2 translate-y-1 opacity-85 transition-transform duration-300 group-hover:rotate-[6deg]"
+          className="absolute inset-0 bg-white rounded-sm p-2.5 pb-7 border border-[#8B6E6E]/10 rotate-[4deg] translate-x-2 translate-y-1 opacity-85 transition-transform duration-300 group-hover:rotate-[6deg]"
           style={{ boxShadow: '0 8px 24px rgba(139, 110, 110, 0.14)' }}
           aria-hidden="true"
         >
           <img
-            src={next.url}
+            src={next}
             alt=""
             className="w-full aspect-[4/5] object-cover rounded-sm bg-[#FFF0F3]"
           />
         </div>
 
-        {/* Front Polaroid */}
         <div
-          className={`relative bg-white rounded-sm p-2.5 pb-10 border border-[#8B6E6E]/12 transition-all duration-300 ${
+          className={`relative bg-white rounded-sm p-2.5 pb-7 border border-[#8B6E6E]/12 transition-all duration-300 ${
             flipping
               ? 'scale-95 -rotate-[6deg] opacity-80'
               : 'rotate-[-2deg] group-active:scale-95'
@@ -61,24 +59,17 @@ export function PhotoStack() {
           style={{ boxShadow: '0 14px 36px rgba(226, 85, 85, 0.16)' }}
         >
           <img
-            src={current.url}
-            alt={current.caption}
+            src={current}
+            alt={`Foto ${activeIdx + 1}`}
             className="w-full aspect-[4/5] object-cover rounded-sm bg-[#FFF0F3]"
           />
-          <p className="font-heading italic text-sm text-[#8B6E6E] text-center mt-2.5">
-            {current.caption}
-          </p>
 
-          <span className="absolute top-4 right-4 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/45 backdrop-blur-sm text-white text-[10px] font-semibold">
+          <span className="absolute top-4 right-4 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/50 backdrop-blur-sm text-white text-[10px] font-semibold">
             <Camera className="w-2.5 h-2.5" />
             {activeIdx + 1}/{photos.length}
           </span>
         </div>
       </div>
-
-      <p className="mt-3 text-[11px] text-[#C9A0A0] font-medium tracking-wide">
-        Tocca la foto per cambiare scatto ✨
-      </p>
     </div>
   );
 }

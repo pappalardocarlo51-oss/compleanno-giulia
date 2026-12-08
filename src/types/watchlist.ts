@@ -1,6 +1,12 @@
 export type MediaType = 'movie' | 'tv';
-
 export type WatchStatus = 'to_watch' | 'watching' | 'watched' | 'proposed';
+
+export interface SubMediaItem {
+  id: string;
+  title: string;
+  year?: string;
+  watched: boolean;
+}
 
 export interface MediaItem {
   id: string;
@@ -12,6 +18,7 @@ export interface MediaItem {
   season?: number;
   episode?: number;
   note?: string;
+  subItems?: SubMediaItem[];
   addedBy: 'carlo' | 'giulia';
   createdAt: number;
 }

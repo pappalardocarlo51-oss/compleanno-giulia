@@ -9,18 +9,5 @@ export const APP_CONFIG = {
   MET_DATE_ISO: '2021-09-16T00:00:00',
   BIRTH_DATE_ISO: '2011-02-04T12:00:00',
 
-  // Le vostre foto reali
-  PHOTOS: [
-    {
-      url: '/photos/foto1.jpg',
-      caption: 'Giulia & Carlo · 16.09.2021 ✨',
-    },
-    {
-      url: '/photos/foto2.jpg',
-      caption: 'Sempre noi due 🐻💫',
-    },
-  ],
-
-  SCRATCH_IMAGE_URL: '/photos/foto2.jpg',
-  SCRATCH_IMAGE_CAPTION: 'Eccoci qua in versione orsetti 😂🐻',
+  PHOTOS: ['/photos/foto1.jpg', '/photos/foto2.jpg'],
 };
