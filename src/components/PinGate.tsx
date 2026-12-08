@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import confetti from 'canvas-confetti';
-import { Delete, Lock, Sparkles } from 'lucide-react';
+import { Delete } from 'lucide-react';
 import { APP_CONFIG } from '../config';
 
 interface PinGateProps {
@@ -67,30 +67,15 @@ export function PinGate({ onUnlock }: PinGateProps) {
         unlocking ? 'opacity-0 scale-95' : 'opacity-100 scale-100'
       }`}
     >
-      <div className="w-full max-w-[340px] flex flex-col items-center text-center">
-        {/* Clean Modern Lock Badge (no gift box) */}
-        <div className="mb-5 relative">
-          <div className="w-16 h-16 rounded-3xl bg-gradient-to-br from-[#FFFDF9] to-[#FFF0F3] border border-[#F9C6C6] shadow-[0_10px_28px_rgba(249,198,198,0.45)] flex items-center justify-center">
-            <Lock className="w-7 h-7 text-[#8B6E6E]" />
-          </div>
-          <div className="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-[#E25555] text-white flex items-center justify-center shadow-sm">
-            <Sparkles className="w-3.5 h-3.5" />
-          </div>
-        </div>
-
-        <p className="font-heading text-xs uppercase tracking-[0.22em] text-[#C9A0A0] mb-1">
-          Giulia · 04.02.2011
-        </p>
-        <h1 className="font-heading text-3xl font-bold text-[#8B6E6E] tracking-tight mb-1.5">
-          Sblocca il Sito
+      <div className="w-full max-w-[320px] flex flex-col items-center text-center">
+        <h1 className="font-heading text-3xl font-bold text-[#8B6E6E] tracking-tight">
+          Inserisci il Codice
         </h1>
-        <p className="text-xs text-[#5A3E3E]/80 mb-6">
-          Inserisci la data in cui ci siamo conosciuti
-        </p>
+        <div className="w-16 h-0.5 bg-gradient-to-r from-transparent via-[#F9C6C6] to-transparent my-3" />
 
         {/* PIN Dots */}
         <div
-          className={`flex items-center justify-center gap-3 mb-2 ${
+          className={`flex items-center justify-center gap-3.5 my-4 ${
             error ? 'animate-shake' : ''
           }`}
         >
@@ -119,11 +104,11 @@ export function PinGate({ onUnlock }: PinGateProps) {
           )}
         </div>
 
-        {/* Smartphone Numeric Keypad */}
-        <div className="grid grid-cols-3 gap-3 w-full max-w-[264px] mb-6">
+        {/* Clean Smartphone Numeric Keypad */}
+        <div className="grid grid-cols-3 gap-3.5 w-full max-w-[258px] mb-7">
           {keys.map((key, idx) => {
             if (key === '') {
-              return <div key={`empty-${idx}`} className="h-14" />;
+              return <div key={`empty-${idx}`} className="h-15" />;
             }
             if (key === 'del') {
               return (
@@ -132,7 +117,7 @@ export function PinGate({ onUnlock }: PinGateProps) {
                   type="button"
                   onClick={handleBackspace}
                   aria-label="Cancella"
-                  className="h-14 rounded-2xl flex items-center justify-center text-[#8B6E6E] active:scale-90 active:bg-[#FADADD]/50 transition-all cursor-pointer"
+                  className="h-15 rounded-full flex items-center justify-center text-[#8B6E6E] active:scale-90 active:bg-[#FADADD]/50 transition-all cursor-pointer"
                 >
                   <Delete className="w-5 h-5" />
                 </button>
@@ -143,7 +128,7 @@ export function PinGate({ onUnlock }: PinGateProps) {
                 key={key}
                 type="button"
                 onClick={() => handleDigit(key)}
-                className="h-14 rounded-2xl bg-[#FFFDF9] border border-[#8B6E6E]/15 text-[#8B6E6E] font-heading text-xl font-semibold shadow-[0_3px_10px_rgba(139,110,110,0.09)] active:scale-92 active:bg-[#FFF0F3] transition-all cursor-pointer select-none"
+                className="h-15 w-full rounded-full bg-[#FFFDF9]/90 border border-[#F9C6C6]/70 text-[#8B6E6E] font-heading text-xl font-semibold shadow-[0_4px_14px_rgba(249,198,198,0.28)] active:scale-92 active:bg-[#FFF0F3] transition-all cursor-pointer select-none"
               >
                 {key}
               </button>

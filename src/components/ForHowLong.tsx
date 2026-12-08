@@ -9,13 +9,12 @@ interface DurationParts {
   hours: number;
   minutes: number;
   seconds: number;
-  totalDays: number;
 }
 
 function computeElapsed(fromIso: string, now: Date): DurationParts {
   const start = new Date(fromIso);
   if (now <= start) {
-    return { years: 0, months: 0, days: 0, hours: 0, minutes: 0, seconds: 0, totalDays: 0 };
+    return { years: 0, months: 0, days: 0, hours: 0, minutes: 0, seconds: 0 };
   }
 
   let years = now.getFullYear() - start.getFullYear();
@@ -35,8 +34,7 @@ function computeElapsed(fromIso: string, now: Date): DurationParts {
   }
   if (months < 0) { months += 12; years -= 1; }
 
-  const totalDays = Math.floor((now.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
-  return { years, months, days, hours, minutes, seconds, totalDays };
+  return { years, months, days, hours, minutes, seconds };
 }
 
 export function ForHowLong() {
@@ -61,9 +59,9 @@ export function ForHowLong() {
   return (
     <div className="rounded-2xl bg-[#FFFDF9] border border-[#F9C6C6] p-3.5 shadow-[0_6px_20px_rgba(249,198,198,0.22)]">
       <div className="flex items-center justify-center gap-1.5 mb-2.5">
-        <Clock className="w-3.5 h-3.5 text-[#E25555]" />
-        <span className="text-[11px] uppercase tracking-wider text-[#8B6E6E] font-bold">
-          Dal 16 Settembre 2021 ({e.totalDays.toLocaleString('it-IT')} giorni)
+        <Clock className="w-3.5 h-3.5 text-[#E25555] shrink-0" />
+        <span className="text-[11px] tracking-wide text-[#8B6E6E] font-bold text-center">
+          Vedi un po’ da quanti giorni ti sopporto
         </span>
       </div>
 
