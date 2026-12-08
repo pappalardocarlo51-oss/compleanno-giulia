@@ -63,7 +63,7 @@ export function LetterSection() {
             onClick={() => setTorn(true)}
             className="mt-4 text-[11px] text-[#7C5A5E]/80 underline underline-offset-4 cursor-pointer"
           >
-            Oppure tocca qui
+            (oppure tocca qui se sei pigra)
           </button>
         </div>
       ) : (
